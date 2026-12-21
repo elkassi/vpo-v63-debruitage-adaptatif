@@ -1,0 +1,11 @@
+V63 — Sources des données
+
+Corpus prévu pour les expériences
+Berkeley Segmentation Dataset and Benchmark (BSDS500), UC Berkeley
+https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/resources.html
+Utiliser les images et les segmentations humaines du dossier groundTruth.
+Conserver les identifiants, les partitions et les graines dans un tableau commun.
+
+Exemple fourni dans le notebook
+Image synthétique générée avec NumPy, graine 42. Ce test local ne fait pas partie de BSDS500.
+Le binôme doit encore charger les données réelles et consigner les fichiers utilisés.
