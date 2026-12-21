@@ -7,6 +7,9 @@ from .protocole import NIVEAUX, sauver
 
 def comparer(test, nom, temoin="global"):
     """Un écart par observation. Un gain de PSNR ou une baisse de RMSE est favorable."""
+    # Les noms JPEG arrivent sous forme de texte, les CSV sous forme d'entiers.
+    # Le bootstrap doit toujours rééchantillonner les images dans le même ordre.
+    test = test.astype({"id": "int64"})
     index = ["id", "niveau", "graine"]
     mesures = ["psnr", "ssim", "rmse_plat", "rmse_detail", "rmse_bord"]
     def chaine(m):

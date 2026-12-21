@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from src import protocole as p
+from src.analyse import comparer, intervalles, cas_limites
 
 
 class TestProtocole(unittest.TestCase):
@@ -72,6 +73,16 @@ class TestProtocole(unittest.TestCase):
             self.assertTrue((lignes.sigma == (0 if nom == "bruit" else choix["sigma"])).all())
         w = t.pivot(index=["id", "niveau"], columns="methode", values="poids")
         np.testing.assert_allclose(w.poids_moyen, w[choix["principale"]], atol=1e-6)
+
+    def test_ecarts_identiques_apres_relecture_des_identifiants(self):
+        nom = self.choix["principale"]
+        csv = comparer(self.mesures, nom)
+        direct = comparer(self.mesures.astype({"id": str}), nom)
+        pd.testing.assert_frame_equal(csv, direct)
+        pd.testing.assert_frame_equal(intervalles(csv), intervalles(direct))
+        cas = cas_limites(csv)
+        self.assertEqual(cas.id.nunique(), 10)
+        self.assertTrue((cas.delta_psnr < 0).all())
 
     def test_psnr_par_zones_et_synthese(self):
         t = self.mesures
