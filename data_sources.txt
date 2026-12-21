@@ -1,11 +1,30 @@
-V63 — Sources des données
+V63 — Restauration adaptée à la structure de l’image
 
-Corpus prévu pour les expériences
-Berkeley Segmentation Dataset and Benchmark (BSDS500), UC Berkeley
+Corpus utilisé
+Berkeley Segmentation Dataset and Benchmark (BSDS500), UC Berkeley.
+P. Arbeláez, M. Maire, C. Fowlkes et J. Malik, Contour Detection and
+Hierarchical Image Segmentation, IEEE TPAMI 33(5), 898–916, 2011.
 https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/resources.html
-Utiliser les images et les segmentations humaines du dossier groundTruth.
-Conserver les identifiants, les partitions et les graines dans un tableau commun.
+https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/BSR/BSR_bsds500.tgz
+SHA-256 de l’archive BSR_bsds500.tgz
+97e49d31764f3912f0c4122707d53062ac9e783ba0f095e447a4d53c1a41af8e
 
-Exemple fourni dans le notebook
-Image synthétique générée avec NumPy, graine 42. Ce test local ne fait pas partie de BSDS500.
-Le binôme doit encore charger les données réelles et consigner les fichiers utilisés.
+Protocole local de restauration, groupe 2, fiche V63, pages 1 à 3, 11 et 40
+Chaque partition officielle est triée selon la valeur numérique de l’identifiant.
+Développement, 40 images de train, dont 2092, 8049, 8143, 12003 et 12074 pour la séance.
+Réglages, 20 images de val. Évaluation, 40 images de test.
+Fichiers utilisés, BSR/BSDS500/data/images/{split}/{id}.jpg et
+BSR/BSDS500/data/groundTruth/{split}/{id}.mat, champ Boundaries du premier annotateur.
+Les photographies sont converties en niveaux de gris. Les images dérivées
+restent associées à la même source. Aucun jeu de données ni poids n’est joint.
+
+Les identifiants, les empreintes des JPEG et les graines par niveau figurent dans
+results/repartition.csv. Chaque graine vaut 42 + 100 × identifiant + niveau.
+Les bruits simulés ont un écart type de 10/255, 25/255 ou 50/255 avant écrêtage.
+Les réglages arrêtés sur la validation figurent dans results/reglages.json.
+
+Logiciels et aide
+Les versions sont dans requirements.txt. Aucun modèle préentraîné.
+Le projet utilise les bibliothèques installées et les fonctions locales du dossier src/.
+Codex a généré le code, exécuté les expériences et aidé à interpréter les mesures
+et à produire la documentation, les illustrations et les livrables.

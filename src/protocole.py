@@ -192,7 +192,13 @@ def resumer(test):
 
 
 if __name__ == "__main__":
+    from .analyse import exporter
+    from .figures import gains
+
     print(preparer_plan().groupby("split").size(), flush=True)
     choix = calibrer()
     print("Validation terminée", choix, flush=True)
-    print(resumer(mesurer_test(choix)).round(4))
+    observations = mesurer_test(choix)
+    print(resumer(observations).round(4))
+    differences = exporter(observations, choix["principale"])
+    gains(differences).savefig(DOSSIER / "gains.png", dpi=150, facecolor="white")

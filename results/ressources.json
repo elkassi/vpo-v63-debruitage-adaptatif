@@ -1,0 +1,10 @@
+{
+  "os": "Windows 10",
+  "python": "3.11.9",
+  "coeurs": 4,
+  "threads": 8,
+  "ram_gio": 15.67,
+  "rss_max_echantillon_mio": 115.89,
+  "duree_s": 35.258,
+  "cpu_s": 34.375
+}

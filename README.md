@@ -1,76 +1,83 @@
-# V63 · Restauration adaptée à la structure de l’image
+# V63 — Restauration adaptée à la structure de l’image
 
-**Vision par ordinateur · EMSI Tanger · Groupe 2 · Binôme**
+**Vision par ordinateur, EMSI Tanger, groupe 2**
 
-Un filtre peut effacer les détails d’un pelage en même temps que le bruit. Nous voulons mesurer si un lissage plus fort dans les zones uniformes et plus faible près des détails préserve mieux l’image.
+La variance locale aide le filtre à préserver les détails quand le bruit est faible. Au niveau le plus élevé, le filtre gaussien uniforme obtient un meilleur PSNR sur 37 des 40 images de test. Le [notebook](notebook.ipynb) explique cette inversion et analyse dix cas d’échec.
 
-Le [notebook de démarrage](notebook.ipynb) génère une image synthétique et lui applique un lissage global. Il permet de vérifier l’installation. Les expériences sur BSDS500 restent à réaliser.
+![Gain de PSNR du lissage adaptatif à trois niveaux de bruit](results/gains.png)
 
-## Démarrer sous Windows
+## Résultats sur les 40 images réservées
 
-Après avoir accepté l’invitation au dépôt privé, cloner le projet dans PowerShell. Si le dossier est déjà présent, l’ouvrir directement.
+Chaque niveau de bruit est indiqué avant écrêtage sur une échelle de 0 à 255. Les résultats sont les moyennes par image. Une valeur plus élevée du PSNR ou du SSIM indique une meilleure restitution.
 
-~~~powershell
-git clone https://github.com/elkassi/vpo-v63-debruitage-adaptatif.git
-Set-Location vpo-v63-debruitage-adaptatif
-~~~
+| Bruit | PSNR global | PSNR adaptatif | Gain moyen | SSIM global | SSIM adaptatif |
+|---|---:|---:|---:|---:|---:|
+| 10 | 29,46 dB | 32,73 dB | +3,27 dB | 0,8452 | 0,8860 |
+| 25 | 26,91 dB | 27,37 dB | +0,46 dB | 0,6866 | 0,6901 |
+| 50 | 23,14 dB | 22,88 dB | −0,26 dB | 0,4727 | 0,4610 |
 
-Pour la première installation, utiliser Python 3.11 et les [versions du projet](requirements.txt).
+La validation a retenu la variance locale 5 × 5, avec un filtre gaussien de 0,9 pixel et un coefficient de lissage de 4. Le gain moyen sur les trois niveaux atteint **1,16 dB**. Ce résultat concerne le bruit gaussien synthétique sur des photographies en niveaux de gris. La variante adaptative prend environ 15,0 ms par image, le filtre global 5,7 ms sur le processeur Intel Core i5-10310U de référence.
+
+## Exécuter le projet
+
+Utiliser **Python 3.11**. Les essais ont été exécutés avec Python 3.11.9. Les versions des bibliothèques sont fixées dans [requirements.txt](requirements.txt). Décompresser l’archive ou cloner le dépôt, puis ouvrir un terminal à la racine du projet.
+
+Sous Windows avec PowerShell, créer l’environnement une fois.
 
 ~~~powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ~~~
 
-Pour ouvrir le notebook à chaque séance, exécuter la commande suivante depuis la racine du dépôt.
+Pour les séances suivantes, ouvrir directement le notebook.
 
 ~~~powershell
 .\.venv\Scripts\python.exe -m notebook notebook.ipynb
 ~~~
 
-## Travailler à deux
+Sous Linux ou macOS, exécuter les commandes suivantes.
 
-Chaque membre peut développer sa mesure de texture dans un fichier Python séparé. Le binôme peut ensuite intégrer les deux fonctions dans le même notebook. Pour éviter les conflits, convenir à chaque séance de la personne qui modifie le notebook.
-
-| Tâche proposée | Fichier à créer | Point à vérifier ensemble |
-| --- | --- | --- |
-| Mesurer la variance locale | `src/variance.py` | Quelle part de la variance provient du bruit dans une zone uniforme ? |
-| Mesurer la moyenne locale de la norme du gradient | `src/gradient.py` | Le bruit produit-il de faux contours ? |
-
-Exemple de travail sur la variance, à adapter pour le gradient. Commencer depuis `main` à jour, puis créer sa branche.
-
-~~~powershell
-git switch main
-git pull --ff-only
-git switch -c feature/variance-locale
+~~~bash
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m notebook notebook.ipynb
 ~~~
 
-Une fois la fonction écrite et testée, vérifier les changements et publier la branche.
+Le notebook lit les résultats enregistrés par défaut. Pour reproduire les calculs, passer `RECALCULER` à `True` dans la première cellule et exécuter les cellules dans l’ordre. Les mesures locales remplacent les tableaux de travail. Les temps et la mémoire dépendent de la machine. Les commentaires chiffrés décrivent la campagne de référence.
+
+### Données
+
+À la première exécution, [src/donnees.py](src/donnees.py) télécharge l’archive officielle [BSDS500 de Berkeley](https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/resources.html) d’environ 71 Mo, contrôle son empreinte et extrait les JPEG et annotations dans `data/BSDS500/`. Les fichiers déjà présents sont réutilisés.
+
+Hors ligne, placer l’archive [BSR_bsds500.tgz](https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/BSR/BSR_bsds500.tgz) dans `data/` ou copier les dossiers `images/` et `groundTruth/` de `BSR/BSDS500/data/` dans `data/BSDS500/` en conservant les sous-dossiers `train`, `val` et `test`. La [liste des sources](data_sources.txt) précise les fichiers utilisés. Les photographies brutes et l’environnement Python restent locaux. Les figures photographiques sont incluses dans le notebook de remise et se régénèrent à l’exécution dans la version publique.
+
+### Démonstration et contrôles
+
+Une photo locale suffit pour la démonstration en ligne de commande. Cette commande applique les paramètres figés sans charger BSDS500. Elle écrit le résultat global, la restauration adaptative et la carte de poids en PNG dans `outputs/demo/`. Le blanc indique un lissage fort.
 
 ~~~powershell
-git status
-git add src/variance.py
-git diff --cached
-git commit -m "Calculer la variance locale de l’image bruitée"
-git push -u origin HEAD
+.\.venv\Scripts\python.exe -m src.demo "data/photo.jpg"
 ~~~
 
-Ouvrir une [pull request](https://github.com/elkassi/vpo-v63-debruitage-adaptatif/pulls) et demander à l’autre membre de relire le code. Chacun doit pouvoir expliquer toute la méthode et interpréter les résultats.
+Pour contrôler les résultats enregistrés sans accès réseau, lancer les tests. Pour recalculer toute l’expérience sans Jupyter, lancer ensuite la deuxième commande. La troisième commande recrée séparément le notebook et les sources des cinq essais de démarrage dans `outputs/demarrage/`.
 
-## Première séance
+~~~powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m src.protocole
+.\.venv\Scripts\python.exe scripts/demarrage.py
+~~~
 
-1. Télécharger [BSDS500](https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/resources.html) et placer les dossiers `images/` et `groundTruth/` sous `data/BSDS500/` sur chaque machine. Les données brutes restent locales.
-2. Afficher cinq images de développement avec une annotation par image. Inclure deux cas difficiles, par exemple des textures fines et des contours peu contrastés.
-3. Comparer le lissage global et le lissage adaptatif sur les mêmes copies bruitées. Conserver les originaux, les paramètres et les sorties exécutées.
-4. Schématiser les méthodes et formuler une hypothèse. Documenter les cellules exécutées, les observations et les contributions de chacun dans un compte rendu commun.
+## Protocole et preuves
 
-Pour Classroom, remplacer `EXX` par le numéro d’équipe dans `VPO_G2_EXX_V63_Demarrage.zip`. Réunir le `notebook.ipynb` exécuté, le `compte_rendu.docx` à rédiger et le fichier [data_sources.txt](data_sources.txt) complété.
+1. **Répartition.** Les premiers identifiants numériques de chaque partition donnent 40 images de développement, 20 de validation et 40 de test. Il n’y a aucun entraînement. Les cinq premières images de développement servent à la séance initiale. Le [manifeste](results/repartition.csv) conserve les empreintes et les graines.
+2. **Validation.** Un seul écart type gaussien est choisi sur les trois intensités de bruit. Les poids de la variance locale et du gradient de Sobel sont réglés sur deux tailles de fenêtre, 5 et 11. Voir les [2 040 mesures](results/validation.csv), la [sensibilité au bruit](results/sensibilite.csv) et les [réglages finaux](results/reglages.json).
+3. **Test à réglages fixes.** Chaque méthode reçoit les mêmes pixels. L’original et les annotations restent hors du filtre. Les [840 lignes](results/test.csv) détaillent le témoin bruité, le filtre global, quatre variantes et l’ablation à poids moyen. Le temps du témoin bruité mesure uniquement l’appel sans traitement.
+4. **Analyse.** La [synthèse](results/synthese.csv) donne les PSNR, SSIM, erreurs par zone et temps par condition. Les [écarts appariés](results/ecarts.csv), [intervalles par rééchantillonnage](results/incertitude.csv), [dix pertes](results/cas_limites.csv) et [ressources](results/ressources.json) permettent de vérifier les conclusions.
 
-## Protocole expérimental
+## Travailler en binôme
 
-- Prendre les premiers identifiants triés de chaque partition officielle. Utiliser 40 images d’apprentissage si nécessaire, 20 de validation pour les réglages et 40 de test pour l’évaluation finale. Conserver les variantes dans la partition de leur image source et consigner les identifiants, les partitions et les graines.
-- Calculer la carte du lissage à partir de l’image bruitée seule. Utiliser l’image propre de test uniquement pour l’évaluation.
-- Croiser trois niveaux de bruit gaussien et deux tailles de voisinage. Comparer les deux mesures de texture, expliquer leur sensibilité au bruit et désactiver l’adaptation pour mesurer son apport.
-- Présenter les cartes de réglage, le PSNR, le SSIM, les erreurs par zone, le temps de calcul et les ressources utilisées. Analyser au moins dix échecs ou cas limites.
+Les deux membres prennent part à la méthode et à l’analyse. Pour travailler en parallèle, modifier les modules Python sur des branches distinctes et coordonner les modifications du notebook. Avant la soutenance, refaire les manipulations du [guide de préparation](SOUTENANCE.md) à tour de rôle.
 
-Conserver dans le dépôt les tableaux de résultats et les instructions de reproduction. Signaler le code repris et l’aide de l’IA. Codex a préparé la structure initiale du dépôt, la documentation et l’exemple synthétique.
+Le code est réparti entre [les filtres](src/filtres.py), [le protocole](src/protocole.py), [les comparaisons](src/analyse.py) et [les figures](src/figures.py). Codex a généré le code et la documentation, exécuté les essais et aidé à analyser les résultats. Le projet n’utilise aucun modèle préentraîné.
+
+**Référence du corpus.** P. Arbeláez, M. Maire, C. Fowlkes et J. Malik, *Contour Detection and Hierarchical Image Segmentation*, IEEE TPAMI, 33(5), 898–916, 2011.
