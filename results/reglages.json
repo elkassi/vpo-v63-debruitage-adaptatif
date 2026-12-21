@@ -1,0 +1,10 @@
+{
+  "sigma": 0.9,
+  "k": {
+    "variance_5": 4.0,
+    "variance_11": 8.0,
+    "gradient_5": 2.0,
+    "gradient_11": 2.0
+  },
+  "principale": "variance_5"
+}
